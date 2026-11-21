@@ -11,8 +11,8 @@
        toutes les pages, les composants .ref-* vivent dans style.css.
        Marges 12px + zones sûres de l'écran (encoche / gestes iOS, Android). */
     body {
-      background: var(--color-canvas, #000000);
-      color: var(--color-ink, #F5F7FA);
+      background: var(--bg-main, #07090e);
+      color: var(--text-main, #ffffff);
       font-family: var(--font-body, system-ui, -apple-system, sans-serif);
       margin: 0 auto;
       max-width: 640px; /* tenu en main : largeur plafonnée, centrée ailleurs */
@@ -48,9 +48,11 @@
       <h1 class="ref-header-title">TIP Arbitre</h1>
       <div class="ref-header-actions">
         <button id="theme-toggle-btn" class="ref-btn-quiet" onclick="toggleTheme()" title="Basculer entre le mode clair et le mode nuit" aria-label="Changer de thème">
-          <span class="btn-text">Thème</span>
+          <span class="btn-icon">☀️</span><span class="btn-text">Thème</span>
         </button>
-        <button id="ref-logout-btn" class="ref-btn-quiet" onclick="lockRefereeView()" title="Verrouiller l'interface arbitre">Verrouiller</button>
+        <button id="ref-logout-btn" class="ref-btn-quiet" onclick="lockRefereeView()" title="Verrouiller l'interface arbitre">
+          <span class="btn-icon">🔒</span><span class="btn-text">Verrouiller</span>
+        </button>
       </div>
     </div>
     <select id="ref-match-id-select" class="ref-match-selector" onchange="switchCurrentMatch(this.value)" aria-label="Choisir le match en cours">
@@ -123,7 +125,7 @@
 
     <!-- ACTIONS SECONDAIRES + LIENS VERS LES AUTRES INTERFACES -->
     <div class="ref-actions-footer">
-      <button class="ref-btn-quiet" onclick="resetScores()">Réinitialiser scores (0 - 0)</button>
+      <button class="ref-btn-quiet" onclick="resetScores()">Réinitialiser scores</button>
       <button class="ref-btn-quiet" onclick="addNewLiveMatchSlot()">Nouveau match</button>
     </div>
     <nav class="ref-links-row" aria-label="Autres interfaces">

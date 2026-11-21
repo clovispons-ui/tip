@@ -368,19 +368,307 @@ a, button, input, select, textarea, .tab-btn, .header-btn, .btn, .sport-card,
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
 }
 
-/* BOUTONS D'EN-TÊTE ADMIN (ALIGNÉS, CENTRÉS, TAILLE HARMONISÉE) */
+/* ÉTIQUETTES D'ONGLETS ET DE COLONNES (DESKTOP PAR DÉFAUT) */
+.sub-view-mobile-label {
+  display: none;
+}
+.sub-view-desktop-label {
+  display: inline;
+}
+
+.sport-col-text {
+  display: inline;
+}
+.sport-col-icon {
+  display: inline;
+}
+
+.tab-label {
+  display: inline;
+}
+.tab-icon {
+  display: inline;
+}
+.sub-view-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  margin-bottom: 0.9rem;
+  padding: 4px;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.sub-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.sub-view-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.light-mode .sub-view-btn:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.sub-view-btn.active {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-sm);
+}
+
+/* CONTENEUR POULES EN ACCÈS PUBLIC SUR INDEX */
+.pools-public-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.public-pool-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.public-pool-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.15rem;
+  background: var(--bg-hover);
+  border-bottom: 1px solid var(--border-color);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.public-pool-title {
+  font-family: var(--font-athletic);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--text-main);
+}
+
+.public-pool-meta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.public-pool-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.public-pool-table th {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.public-pool-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.public-pool-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* MISE EN VERT SUBTILE DES ÉQUIPES QUALIFIÉES (SANS MENTION TEXTUELLE) */
+.row-qualified-pool {
+  background: rgba(16, 185, 129, 0.12) !important;
+}
+
+.light-mode .row-qualified-pool {
+  background: rgba(16, 185, 129, 0.16) !important;
+}
+
+.row-qualified-pool td:first-child {
+  border-left: 3px solid #10b981;
+}
+
+/* SECTION MATCHS DE LA POULE */
+.public-pool-matches-title {
+  padding: 0.75rem 1.15rem 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-hover);
+}
+
+.public-pool-matches {
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem 0.85rem 0.85rem;
+  gap: 0.5rem;
+  background: var(--bg-card);
+}
+
+.public-pool-match-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  background: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  gap: 0.6rem;
+  font-size: 0.86rem;
+}
+
+.public-pool-match-time,
+.public-pool-match-pitch {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.public-pool-match-teams {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.public-pool-team-cell {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.public-pool-team-cell.right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.public-pool-score-cell {
+  padding: 0.2rem 0.55rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 0.88rem;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.public-pool-score-cell.has-score {
+  color: var(--text-main);
+  background: var(--border-color);
+  border-color: var(--border-focus);
+}
+
+@media (max-width: 768px) {
+  .sub-view-tabs {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .sub-view-btn {
+    flex: 1 1 50%;
+    min-width: 0;
+    justify-content: center;
+    padding: 0.45rem 0.4rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .sub-view-mobile-label {
+    display: inline;
+  }
+  .sub-view-desktop-label {
+    display: none;
+  }
+
+  .sport-col-text {
+    display: none;
+  }
+  .sport-col-icon {
+    display: inline;
+  }
+
+  .tab-label {
+    display: none;
+  }
+  .tab-icon {
+    display: inline;
+    font-size: 1.15rem;
+  }
+
+  .public-pool-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .public-pool-match-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+
+  .public-pool-match-teams {
+    justify-content: space-between;
+  }
+}
+
 .header-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.8rem;
-  height: 40px;
-  font-size: 0.84rem;
+  gap: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  height: 36px;
+  font-size: 0.82rem;
   font-weight: 700;
   line-height: 1;
   border-radius: 8px;
@@ -2365,41 +2653,50 @@ body.light-mode .standings-table-large tr.row-top .rank-badge-large {
     min-width: 0 !important;
   }
 
-  /* Sur mobile, les matchs passent avant le classement (POM-POM et vue normale) */
+  /* Sur mobile, le classement passe en premier avant les matchs */
   .projector-grid > #right-column-panel {
-    order: -1;
+    order: 2;
+  }
+  .standings-panel-card {
+    order: 1;
   }
 
-  /* Tableau classement : adapter pour smartphone */
+  /* Tableau classement : adapter pour smartphone en affichant les colonnes sports */
   .standings-table-large {
     width: 100%;
     table-layout: auto;
   }
 
-  /* Cacher les 5 colonnes individuelles de sports sur mobile pour garder le tableau centré et ultra lisible */
-  .standings-table-large th:nth-child(3),
-  .standings-table-large th:nth-child(4),
-  .standings-table-large th:nth-child(5),
-  .standings-table-large th:nth-child(6),
-  .standings-table-large th:nth-child(7),
-  .standings-table-large td.sport-pts-cell {
-    display: none !important;
-  }
-
+  /* Colonnes sports visibles sur mobile avec emojis seuls */
   .standings-table-large th:first-child,
   .standings-table-large td:first-child {
-    width: 40px !important;
-    padding: 0.3rem !important;
+    width: 28px !important;
+    padding: 0.25rem 0.15rem !important;
+  }
+
+  .standings-table-large th {
+    padding: 0.35rem 0.15rem !important;
+    font-size: 0.85rem !important;
+    text-align: center;
+  }
+
+  .standings-table-large th:nth-child(2) {
+    text-align: left;
+  }
+
+  .standings-table-large td.sport-pts-cell {
+    font-size: 1.15rem !important;
+    padding: 0.25rem 0.15rem !important;
   }
 
   .standings-table-large tr.filiere-row td {
-    height: 52px;
-    padding: 0.35rem 0.3rem;
+    height: 48px;
+    padding: 0.25rem 0.2rem;
   }
 
   /* Rang : texte compact */
   .rank-badge-large {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
   }
 
   .filiere-swatch {
@@ -2408,11 +2705,14 @@ body.light-mode .standings-table-large tr.row-top .rank-badge-large {
   }
 
   .filiere-inline-name {
-    font-size: 1.05rem;
+    font-size: 0.95rem;
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .points-total-large {
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     text-align: right;
   }
 

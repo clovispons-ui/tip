@@ -17,21 +17,21 @@
   <header class="top-bar">
     <div class="brand-title">
       <span class="badge-live">EN DIRECT</span>
-      <h1>TIP</h1>
+      <h1 style="font-family: var(--font-athletic); font-size: 2.2rem; font-weight: 900; letter-spacing: 0.04em;">🏆 TIP</h1>
     </div>
 
     <!-- Horloge Temps Réel parfaitement centrée en haut -->
-    <div id="live-clock" class="clock-box">00:00:00</div>
+    <div id="live-clock" class="clock-box" style="font-family: var(--font-mono);">00:00:00</div>
 
     <div class="header-actions">
       <button id="theme-toggle-btn" class="header-btn" onclick="toggleTheme()" aria-label="Changer de thème">
-        <span class="btn-text">Thème</span>
+        <span class="btn-icon">☀️</span><span class="btn-text">Thème</span>
       </button>
       <a href="arbitre.html" target="_blank" rel="noopener" class="header-btn" title="Ouvrir l'interface arbitre (mot de passe arbitre requis)">
-        <span class="btn-text">Arbitre</span>
+        <span class="btn-icon">⏱️</span><span class="btn-text">Arbitre</span>
       </a>
       <a href="admin.html" target="_blank" rel="noopener" class="header-btn btn-projector" title="Ouvrir l'administration dans un nouvel onglet">
-        <span class="btn-text">Administration</span>
+        <span class="btn-icon">⚙️</span><span class="btn-text">Administration</span>
       </a>
     </div>
   </header>
@@ -42,12 +42,12 @@
     <section class="panel-card standings-panel-card">
       <div class="panel-header">
         <div>
-          <h2>Classement général</h2>
+          <h2 style="font-family: var(--font-athletic); font-size: 1.85rem; letter-spacing: 0.02em;">📊 CLASSEMENT GÉNÉRAL</h2>
           <span class="panel-subtitle">Points cumulés en temps réel</span>
         </div>
         <div class="panel-header-side">
           <button id="public-standings-view-toggle-btn" class="btn btn-sm" type="button" onclick="togglePublicStandingsView()">Voir le graphique</button>
-          <div class="panel-note">8 filières en lice</div>
+          <div class="panel-note">7 filières en lice</div>
         </div>
       </div>
 
@@ -55,13 +55,13 @@
         <table class="standings-table-large">
         <thead>
           <tr>
-            <th title="Rang">Rang</th>
+            <th title="Rang">#</th>
             <th>Filière</th>
-            <th title="Football">⚽ Foot</th>
-            <th title="Basketball">🏀 Basket</th>
-            <th title="Volleyball">🏐 Volley</th>
-            <th title="Relais 4x100m">🏃‍♀️‍➡️ Relais</th>
-            <th title="Dodgeball">🤾 Dodge</th>
+            <th title="Football"><span class="sport-col-icon">⚽</span><span class="sport-col-text"> Foot</span></th>
+            <th title="Basketball"><span class="sport-col-icon">🏀</span><span class="sport-col-text"> Basket</span></th>
+            <th title="Volleyball"><span class="sport-col-icon">🏐</span><span class="sport-col-text"> Volley</span></th>
+            <th title="Relais 4x100m"><span class="sport-col-icon">🏃</span><span class="sport-col-text"> Relais</span></th>
+            <th title="Dodgeball"><span class="sport-col-icon">🤾</span><span class="sport-col-text"> Dodge</span></th>
             <th title="Total">Total</th>
           </tr>
         </thead>
@@ -124,6 +124,7 @@
   <script src="app.js"></script>
   <script>
     let currentSportFilter = "ALL";
+    let currentSportSubView = "matches"; // "matches" ou "pools"
     let publicStandingsViewMode = "table";
     let cachedMobileUrl = "";
     let lastRenderedStamp = null;
@@ -139,6 +140,12 @@
 
     function setSportFilter(sportId) {
       currentSportFilter = sportId;
+      // Quand on change de sport, on reste par défaut sur les matchs sauf si c'est déjà en mode poules
+      renderPublicView();
+    }
+
+    function setSportSubView(viewMode) {
+      currentSportSubView = viewMode;
       renderPublicView();
     }
 
@@ -200,9 +207,9 @@
         <div class="flash-info-fullscreen">
           <div class="flash-band level-${level}"></div>
 
-          <div class="flash-box-inner">
+          <div class="flash-box-inner level-${level}">
             <div class="flash-tag-pill level-${level}">
-              <span>${levelLabel}</span>
+              <span>${level === "urgent" ? "🚨 ALERTE" : (level === "info" ? "ℹ️ INFORMATION" : "📢 APPEL")}</span>
             </div>
 
             <div class="flash-message-text">
@@ -210,7 +217,7 @@
             </div>
 
             <div class="flash-footer-bar">
-              <span>BDS</span>
+              <span>BDS • TOURNOI INTER-PROMO</span>
             </div>
           </div>
         </div>
@@ -261,34 +268,87 @@
       const safeScoreA = Number.isFinite(Number(live.scoreA)) ? Number(live.scoreA) : 0;
       const safeScoreB = Number.isFinite(Number(live.scoreB)) ? Number(live.scoreB) : 0;
 
+      // Mise à jour DOM granulaire si la structure existe déjà (évite le re-création complète et le flash visuel)
+      const existing = container.querySelector(".live-score-fullscreen");
+      if (existing) {
+        existing.style.setProperty("--edge-a", colA);
+        existing.style.setProperty("--edge-b", colB);
+
+        const titleEl = existing.querySelector(".live-score-fullscreen-title");
+        if (titleEl && titleEl.textContent !== (live.title || "Match 1")) {
+          titleEl.textContent = live.title || "Match 1";
+        }
+
+        const timerEl = existing.querySelector(".live-score-fullscreen-timer");
+        if (timerEl && timerEl.textContent !== timeFormatted) {
+          timerEl.textContent = timeFormatted;
+        }
+
+        const teamNameA = existing.querySelector("#live-score-team-name-a");
+        if (teamNameA && teamNameA.textContent !== (live.teamAName || "Équipe A")) {
+          teamNameA.textContent = live.teamAName || "Équipe A";
+        }
+        const scoreElA = existing.querySelector("#live-score-digits-a");
+        if (scoreElA && scoreElA.textContent !== String(safeScoreA)) {
+          scoreElA.textContent = safeScoreA;
+        }
+        if (scoreElA) scoreElA.style.color = colA;
+
+        const teamNameB = existing.querySelector("#live-score-team-name-b");
+        if (teamNameB && teamNameB.textContent !== (live.teamBName || "Équipe B")) {
+          teamNameB.textContent = live.teamBName || "Équipe B";
+        }
+        const scoreElB = existing.querySelector("#live-score-digits-b");
+        if (scoreElB && scoreElB.textContent !== String(safeScoreB)) {
+          scoreElB.textContent = safeScoreB;
+        }
+        if (scoreElB) scoreElB.style.color = colB;
+
+        const sideA = existing.querySelector("#live-score-side-a");
+        if (sideA) sideA.style.borderTopColor = colA;
+        const pillA = existing.querySelector("#live-score-pill-a");
+        if (pillA) pillA.style.backgroundColor = colA;
+
+        const sideB = existing.querySelector("#live-score-side-b");
+        if (sideB) sideB.style.borderTopColor = colB;
+        const pillB = existing.querySelector("#live-score-pill-b");
+        if (pillB) pillB.style.backgroundColor = colB;
+
+        return;
+      }
+
       container.innerHTML = `
         <div class="live-score-fullscreen" style="--edge-a: ${colA}; --edge-b: ${colB};">
           <div class="live-score-box-inner">
             <div class="live-score-top-header">
-              <span class="live-score-tag-pill">EN DIRECT</span>
+              <span class="live-score-tag-pill">● EN DIRECT SUR LE TERRAIN CENTRAL</span>
               <h2 class="live-score-fullscreen-title">${escapeHtml(live.title || "Match 1")}</h2>
               <div class="live-score-fullscreen-timer">${timeFormatted}</div>
             </div>
 
             <div class="live-score-fullscreen-board">
-              <!-- ÉQUIPE A : nom en encre, chiffre géant blanc, la couleur filière reste sur le bord gauche de l'écran -->
-              <div class="live-score-team-side">
-                <div class="live-score-team-name-fs">${escapeHtml(live.teamAName || "Équipe A")}</div>
-                <div class="live-score-digits-fs">${safeScoreA}</div>
+              <!-- ÉQUIPE A -->
+              <div class="live-score-team-side" id="live-score-side-a" style="border-top-color: ${colA};">
+                <div class="live-score-team-pill" id="live-score-pill-a" style="background-color: ${colA};"></div>
+                <div class="live-score-team-name-fs" id="live-score-team-name-a">${escapeHtml(live.teamAName || "Équipe A")}</div>
+                <div class="live-score-digits-fs" id="live-score-digits-a" style="color: ${colA};">${safeScoreA}</div>
               </div>
 
-              <!-- SÉPARATEUR DEUX-POINTS (pas de "VS" géant : les scores parlent) -->
-              <div class="live-score-vs-fs" aria-hidden="true">:</div>
+              <!-- VS SEPARATOR -->
+              <div class="live-score-vs-fs">
+                <span>VS</span>
+              </div>
 
-              <!-- ÉQUIPE B : couleur filière sur le bord droit de l'écran -->
-              <div class="live-score-team-side">
-                <div class="live-score-team-name-fs">${escapeHtml(live.teamBName || "Équipe B")}</div>
-                <div class="live-score-digits-fs">${safeScoreB}</div>
+              <!-- ÉQUIPE B -->
+              <div class="live-score-team-side" id="live-score-side-b" style="border-top-color: ${colB};">
+                <div class="live-score-team-pill" id="live-score-pill-b" style="background-color: ${colB};"></div>
+                <div class="live-score-team-name-fs" id="live-score-team-name-b">${escapeHtml(live.teamBName || "Équipe B")}</div>
+                <div class="live-score-digits-fs" id="live-score-digits-b" style="color: ${colB};">${safeScoreB}</div>
               </div>
             </div>
 
             <div class="live-score-fullscreen-footer">
-              <span>Tournoi Inter-Filières</span>
+              <span>BUREAU DES SPORTS • TOURNOI INTER-PROMO</span>
             </div>
           </div>
         </div>
@@ -455,16 +515,16 @@
 
         rightContent.innerHTML = `
           <div class="pompom-mode-card">
-            <div style="font-family: var(--font-athletic); font-size: 1.8rem; font-weight: 700; color: #facc15; letter-spacing: 0.06em;">
-              Événement central BDS
+            <div style="font-family: var(--font-athletic); font-size: 1.8rem; font-weight: 800; color: #facc15; letter-spacing: 0.15em;">
+              ★ ÉVÉNEMENT CENTRAL BDS ★
             </div>
-            <h2 class="pompom-title">Show POM-POM &amp; pause repas</h2>
+            <h2 class="pompom-title">SHOW POM-POM &amp; PAUSE REPAS</h2>
             <div class="pompom-time-box">13h15</div>
             <p class="pompom-subtitle">
               Pause générale des rencontres sportives ! Rendez-vous à 13h15 au gymnase principal pour assister au grand Show des POM-POM !
             </p>
             <div class="pompom-resume-badge">
-              Reprise des tournois à 14h00
+              REPRISE DES TOURNOIS À 14h00
             </div>
           </div>
         `;
@@ -481,41 +541,257 @@
 
       const filterButtonsHtml = `
         <div class="filter-tabs">
-          <button class="tab-btn tab-all ${currentSportFilter === 'ALL' ? 'active' : ''}" onclick="setSportFilter('ALL')">Tous les sports</button>
-          <button class="tab-btn ${currentSportFilter === 'foot' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('foot').color};" onclick="setSportFilter('foot')">Football</button>
-          <button class="tab-btn ${currentSportFilter === 'basket' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('basket').color};" onclick="setSportFilter('basket')">Basket</button>
-          <button class="tab-btn ${currentSportFilter === 'volley' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('volley').color};" onclick="setSportFilter('volley')">Volley</button>
-          <button class="tab-btn ${currentSportFilter === 'relais' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('relais').color};" onclick="setSportFilter('relais')">Relais</button>
-          <button class="tab-btn ${currentSportFilter === 'dodgeball' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('dodgeball').color};" onclick="setSportFilter('dodgeball')">Dodgeball</button>
+          <button class="tab-btn tab-all ${currentSportFilter === 'ALL' ? 'active' : ''}" onclick="setSportFilter('ALL')">
+            <span class="tab-icon">🏆</span><span class="tab-label"> Tous les sports</span>
+          </button>
+          <button class="tab-btn ${currentSportFilter === 'foot' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('foot').color};" onclick="setSportFilter('foot')" title="Football">
+            <span class="tab-icon">⚽</span><span class="tab-label"> Football</span>
+          </button>
+          <button class="tab-btn ${currentSportFilter === 'basket' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('basket').color};" onclick="setSportFilter('basket')" title="Basketball">
+            <span class="tab-icon">🏀</span><span class="tab-label"> Basket</span>
+          </button>
+          <button class="tab-btn ${currentSportFilter === 'volley' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('volley').color};" onclick="setSportFilter('volley')" title="Volleyball">
+            <span class="tab-icon">🏐</span><span class="tab-label"> Volley</span>
+          </button>
+          <button class="tab-btn ${currentSportFilter === 'relais' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('relais').color};" onclick="setSportFilter('relais')" title="Relais 4x100m">
+            <span class="tab-icon">🏃</span><span class="tab-label"> Relais</span>
+          </button>
+          <button class="tab-btn ${currentSportFilter === 'dodgeball' ? 'active' : ''}" style="--tab-accent: ${getSportTheme('dodgeball').color};" onclick="setSportFilter('dodgeball')" title="Dodgeball">
+            <span class="tab-icon">🤾</span><span class="tab-label"> Dodgeball</span>
+          </button>
         </div>
       `;
 
-      let matchesHtml = "";
-      if (visibleMatches.length === 0) {
-        matchesHtml = `
-          <div class="matches-empty">
-            <h3>Aucun match à venir programmé</h3>
-            <p>Les matchs programmés avec les 2 équipes connues apparaîtront ici automatiquement (2 prochains matchs par terrain).</p>
+      // Sous-sélecteur de vue quand un sport précis est sélectionné (Matchs vs Poules)
+      let subViewSwitcherHtml = "";
+      if (currentSportFilter !== "ALL") {
+        const theme = getSportTheme(currentSportFilter);
+        const isRelais = currentSportFilter === "relais";
+        const poolsTabLabel = isRelais ? "📋 Séries & Chronos" : "📋 Classement des Poules";
+        const poolsMobileLabel = isRelais ? "Séries" : "Poules";
+
+        subViewSwitcherHtml = `
+          <div class="sub-view-tabs" style="--sub-accent: ${theme.color};">
+            <button class="sub-view-btn ${currentSportSubView === 'matches' ? 'active' : ''}" onclick="setSportSubView('matches')">
+              <span class="sub-view-icon">⏱️</span><span class="sub-view-desktop-label"> Matchs & Calendrier</span><span class="sub-view-mobile-label"> Matchs</span>
+            </button>
+            <button class="sub-view-btn ${currentSportSubView === 'pools' ? 'active' : ''}" onclick="setSportSubView('pools')">
+              <span class="sub-view-icon">📋</span><span class="sub-view-desktop-label"> ${isRelais ? 'Séries & Chronos' : 'Classement des Poules'}</span><span class="sub-view-mobile-label"> ${poolsMobileLabel}</span>
+            </button>
           </div>
         `;
-      } else {
-        matchesHtml = `
-          <div class="matches-feed-projection">
-            ${visibleMatches.map(m => {
-              const theme = m.sportTheme;
-              const sport = m.sportRef;
+      }
 
-              if (m.isRace) {
-                // Carte Course Relais
-                const lanesHtml = (m.raceTeamIds || []).filter(Boolean).map((tid, idx) => {
-                  const t = sport.teams.find(x => x.id === tid);
+      let contentHtml = "";
+
+      // CAS B.1 : Affichage des Poules pour le sport sélectionné
+      if (currentSportFilter !== "ALL" && currentSportSubView === "pools") {
+        const sport = state.sports[currentSportFilter];
+        const theme = getSportTheme(currentSportFilter);
+
+        if (!sport) {
+          contentHtml = `<div class="matches-empty"><h3>Sport non trouvé</h3></div>`;
+        } else if (sport.type === "race" || currentSportFilter === "relais") {
+          // Relais 4x100m : affichage des Séries et Finales
+          const raceMatches = (sport.matches || []).filter(m => m.isRace);
+          if (raceMatches.length === 0) {
+            contentHtml = `
+              <div class="matches-empty">
+                <h3>Aucune série programmée</h3>
+                <p>Les séries du relais apparaîtront dès l'initialisation du sport.</p>
+              </div>
+            `;
+          } else {
+            contentHtml = `
+              <div class="pools-public-container">
+                ${raceMatches.map(m => {
+                  const hasResults = m.raceResults && Object.keys(m.raceResults).length > 0;
+                  const lanes = (m.raceTeamIds || []).filter(Boolean).map((tid, idx) => {
+                    const t = sport.teams.find(x => x.id === tid);
+                    const time = (m.raceResults && m.raceResults[tid]) ? m.raceResults[tid] : null;
+                    return `
+                      <div class="public-pool-match-row">
+                        <span style="font-weight:700; font-size:0.85rem; color:var(--text-muted); min-width:80px;">Couloir ${idx + 1}</span>
+                        <div style="flex:1;">${t ? renderFiliereBadge(t.name, t.filiereId) : ''}</div>
+                        <div style="font-family:var(--font-mono); font-weight:800; font-size:0.95rem; color:${time ? 'var(--accent-primary)' : 'var(--text-muted)'};">
+                          ${time ? `⏱️ ${escapeHtml(time)}` : 'En attente'}
+                        </div>
+                      </div>
+                    `;
+                  }).join("");
+
                   return `
-                    <div class="race-lane">
-                      <span class="race-lane-label">Couloir ${idx + 1}</span>
-                      ${t ? renderFiliereBadge(t.name, t.filiereId) : ''}
+                    <div class="public-pool-card" style="border-left: 4px solid ${theme.color};">
+                      <div class="public-pool-header">
+                        <span class="public-pool-title">${escapeHtml(m.label || "Série")}</span>
+                        <span class="public-pool-meta">📍 ${escapeHtml(m.pitch || "Piste d'athlétisme")} • 🕒 ${escapeHtml(m.time || "")}</span>
+                      </div>
+                      <div class="public-pool-matches">${lanes}</div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `;
+          }
+        } else if (!sport.pools || sport.pools.length === 0) {
+          contentHtml = `
+            <div class="matches-empty">
+              <h3>Poules non initialisées</h3>
+              <p>Le tirage au sort des poules pour le ${escapeHtml(sport.name)} n'a pas encore été effectué par l'arbitre ou l'organisateur.</p>
+            </div>
+          `;
+        } else {
+          // Sports collectifs à poules (Foot, Basket, Volley, Dodgeball)
+          const qPerPool = typeof getSportQualifiersPerPool === "function" ? getSportQualifiersPerPool(sport) : 2;
+
+          contentHtml = `
+            <div class="pools-public-container">
+              ${sport.pools.map(pool => {
+                const poolRankings = computePoolStandings(sport, pool.id);
+                const poolMatches = (sport.matches || []).filter(m => m.phase === "POULE" && m.poolId === pool.id);
+
+                const tableRows = poolRankings.map((st, i) => {
+                  const f = getFiliereById(st.filiereId);
+                  const isQualified = i < qPerPool;
+                  return `
+                    <tr class="${isQualified ? 'row-qualified-pool' : ''}">
+                      <td class="standings-rank" style="width:36px; text-align:center; font-weight:800;">${i + 1}</td>
+                      <td>
+                        <span class="table-name-cell" style="display:inline-flex; align-items:center; gap:0.4rem;">
+                          <span class="filiere-dot" style="background-color:${f.hex};"></span>
+                          <span style="font-weight:700;">${escapeHtml(st.name)}</span>
+                        </span>
+                      </td>
+                      <td style="text-align:center; font-variant-numeric:tabular-nums;">${st.played}</td>
+                      <td style="text-align:center; font-variant-numeric:tabular-nums; color:var(--text-muted);">${st.diff > 0 ? "+" + st.diff : st.diff}</td>
+                      <td style="text-align:center; font-weight:900; font-family:var(--font-athletic); font-size:1.15rem; color:${theme.color};">${st.pts}</td>
+                    </tr>
+                  `;
+                }).join("");
+
+                const matchesRows = poolMatches.map(m => {
+                  const teamA = sport.teams.find(t => t.id === m.teamAId);
+                  const teamB = sport.teams.find(t => t.id === m.teamBId);
+                  const hasScores = m.scoreA != null && m.scoreB != null && m.scoreA !== "" && m.scoreB !== "";
+                  const sA = hasScores ? m.scoreA : "-";
+                  const sB = hasScores ? m.scoreB : "-";
+                  const badgeA = renderFiliereBadge(teamA ? teamA.name : (m.placeholderA || "Équipe A"), teamA ? teamA.filiereId : null);
+                  const badgeB = renderFiliereBadge(teamB ? teamB.name : (m.placeholderB || "Équipe B"), teamB ? teamB.filiereId : null);
+
+                  return `
+                    <div class="public-pool-match-row">
+                      <span class="public-pool-match-time">🕒 ${escapeHtml(m.time || "")}</span>
+                      <div class="public-pool-match-teams">
+                        <div class="public-pool-team-cell">${badgeA}</div>
+                        <div class="public-pool-score-cell ${hasScores ? 'has-score' : ''}">
+                          ${hasScores ? `${sA} - ${sB}` : 'vs'}
+                        </div>
+                        <div class="public-pool-team-cell right">${badgeB}</div>
+                      </div>
+                      <span class="public-pool-match-pitch">📍 ${escapeHtml(m.pitch || "")}</span>
                     </div>
                   `;
                 }).join("");
+
+                return `
+                  <div class="public-pool-card" style="border-left: 4px solid ${theme.color};">
+                    <div class="public-pool-header">
+                      <span class="public-pool-title">${escapeHtml(pool.name || "Poule")}</span>
+                      <span class="public-pool-meta">Top ${qPerPool} qualifié${qPerPool > 1 ? 's' : ''} en phase finale</span>
+                    </div>
+
+                    <table class="public-pool-table">
+                      <thead>
+                        <tr>
+                          <th style="width:36px; text-align:center;">#</th>
+                          <th>Équipe</th>
+                          <th style="text-align:center;">J</th>
+                          <th style="text-align:center;">Diff</th>
+                          <th style="text-align:center;">Pts</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${tableRows}
+                      </tbody>
+                    </table>
+
+                    ${poolMatches.length > 0 ? `
+                      <div class="public-pool-matches-title">Matchs de la poule</div>
+                      <div class="public-pool-matches">
+                        ${matchesRows}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        }
+      } else {
+        // CAS B.2 : Calendrier des matchs (Vue par défaut)
+        if (visibleMatches.length === 0) {
+          contentHtml = `
+            <div class="matches-empty">
+              <h3>Aucun match à venir programmé</h3>
+              <p>Les matchs programmés avec les 2 équipes connues apparaîtront ici automatiquement (2 prochains matchs par terrain).</p>
+            </div>
+          `;
+        } else {
+          contentHtml = `
+            <div class="matches-feed-projection">
+              ${visibleMatches.map(m => {
+                const theme = m.sportTheme;
+                const sport = m.sportRef;
+
+                if (m.isRace) {
+                  // Carte Course Relais
+                  const lanesHtml = (m.raceTeamIds || []).filter(Boolean).map((tid, idx) => {
+                    const t = sport.teams.find(x => x.id === tid);
+                    return `
+                      <div class="race-lane">
+                        <span class="race-lane-label">Couloir ${idx + 1}</span>
+                        ${t ? renderFiliereBadge(t.name, t.filiereId) : ''}
+                      </div>
+                    `;
+                  }).join("");
+
+                  return `
+                    <article class="projector-match-card" style="--match-accent: ${theme.color};">
+                      <div class="match-card-top">
+                        <span class="venue-badge-prominent">${escapeHtml(String(m.pitch ?? ""))}${m.sportName ? ` · ${escapeHtml(String(m.sportName))}` : ""}</span>
+                        <span class="time-badge-sport">${escapeHtml(String(m.time ?? ""))}</span>
+                      </div>
+
+                      <span class="match-detail-label">${escapeHtml(String(m.label ?? ""))}</span>
+
+                      <div class="race-lanes">${lanesHtml}</div>
+
+                      <div class="match-bottom-bar">
+                        <span>Arbitre : ${escapeHtml(String(m.referee || "Organisateurs"))}</span>
+                        <span class="match-status">À venir</span>
+                      </div>
+                    </article>
+                  `;
+                }
+
+                // Carte Match 1v1 classique (Foot, Basket, Volley, Dodgeball)
+                const teamA = sport.teams.find(t => t.id === m.teamAId);
+                const teamB = sport.teams.find(t => t.id === m.teamBId);
+
+                const badgeA = renderFiliereBadge(teamA ? teamA.name : (m.placeholderA || "À déterminer"), teamA ? teamA.filiereId : null);
+                const badgeB = renderFiliereBadge(teamB ? teamB.name : (m.placeholderB || "À déterminer"), teamB ? teamB.filiereId : null);
+
+                const hasScores = m.scoreA !== null && m.scoreB !== null && m.scoreA !== "" && m.scoreB !== "";
+                const numA = Number(m.scoreA), numB = Number(m.scoreB);
+                const vsContent = hasScores && Number.isFinite(numA) && Number.isFinite(numB)
+                  ? `<span class="match-score">${numA} - ${numB}</span>`
+                  : `<span class="vs-label">vs</span>`;
+
+                const statusText = hasScores
+                  ? `<span class="match-status">Terminé</span>`
+                  : (teamA && teamB
+                    ? `<span class="match-status">À venir</span>`
+                    : `<span class="match-status">En attente de qualifiés</span>`);
 
                 return `
                   <article class="projector-match-card" style="--match-accent: ${theme.color};">
@@ -526,74 +802,46 @@
 
                     <span class="match-detail-label">${escapeHtml(String(m.label ?? ""))}</span>
 
-                    <div class="race-lanes">${lanesHtml}</div>
+                    <div class="match-confrontation">
+                      ${badgeA}
+                      ${vsContent}
+                      ${badgeB}
+                    </div>
 
                     <div class="match-bottom-bar">
-                      <span>Arbitre : ${escapeHtml(String(m.referee || "Organisateurs"))}</span>
-                      <span class="match-status">À venir</span>
+                      <span>Arbitre : ${escapeHtml(String(m.referee || "À désigner"))}</span>
+                      ${statusText}
                     </div>
                   </article>
                 `;
-              }
-
-              // Carte Match 1v1 classique (Foot, Basket, Volley, Dodgeball)
-              const teamA = sport.teams.find(t => t.id === m.teamAId);
-              const teamB = sport.teams.find(t => t.id === m.teamBId);
-
-              const badgeA = renderFiliereBadge(teamA ? teamA.name : (m.placeholderA || "À déterminer"), teamA ? teamA.filiereId : null);
-              const badgeB = renderFiliereBadge(teamB ? teamB.name : (m.placeholderB || "À déterminer"), teamB ? teamB.filiereId : null);
-
-              const hasScores = m.scoreA !== null && m.scoreB !== null && m.scoreA !== "" && m.scoreB !== "";
-              const numA = Number(m.scoreA), numB = Number(m.scoreB);
-              const vsContent = hasScores && Number.isFinite(numA) && Number.isFinite(numB)
-                ? `<span class="match-score">${numA} - ${numB}</span>`
-                : `<span class="vs-label">vs</span>`;
-
-              const statusText = hasScores
-                ? `<span class="match-status">Terminé</span>`
-                : (teamA && teamB
-                  ? `<span class="match-status">À venir</span>`
-                  : `<span class="match-status">En attente de qualifiés</span>`);
-
-              return `
-                <article class="projector-match-card" style="--match-accent: ${theme.color};">
-                  <div class="match-card-top">
-                    <span class="venue-badge-prominent">${escapeHtml(String(m.pitch ?? ""))}${m.sportName ? ` · ${escapeHtml(String(m.sportName))}` : ""}</span>
-                    <span class="time-badge-sport">${escapeHtml(String(m.time ?? ""))}</span>
-                  </div>
-
-                  <span class="match-detail-label">${escapeHtml(String(m.label ?? ""))}</span>
-
-                  <div class="match-confrontation">
-                    ${badgeA}
-                    ${vsContent}
-                    ${badgeB}
-                  </div>
-
-                  <div class="match-bottom-bar">
-                    <span>Arbitre : ${escapeHtml(String(m.referee || "À désigner"))}</span>
-                    ${statusText}
-                  </div>
-                </article>
-              `;
-            }).join("")}
-          </div>
-        `;
+              }).join("")}
+            </div>
+          `;
+        }
       }
 
       const panelSubtitle = currentSportFilter === "ALL"
-        ? ""
-        : `Tous les matchs (${nextMatches.length}) programmés pour cette discipline`;
+        ? "Rencontres confirmées programmées par terrain (2 prochains matchs)"
+        : (currentSportSubView === "pools"
+            ? `Classements et résultats des poules`
+            : `Tous les matchs (${nextMatches.length}) programmés pour cette discipline`);
+
+      const panelTitle = currentSportFilter === "ALL"
+        ? "⏱️ MATCHS SUR LES TERRAINS"
+        : (currentSportSubView === "pools"
+            ? `📋 POULES & RÉSULTATS • ${escapeHtml((state.sports[currentSportFilter] && state.sports[currentSportFilter].name) || "").toUpperCase()}`
+            : `⏱️ MATCHS • ${escapeHtml((state.sports[currentSportFilter] && state.sports[currentSportFilter].name) || "").toUpperCase()}`);
 
       rightContent.innerHTML = `
         <div class="panel-header">
           <div>
-            <h2>Prochains matchs</h2>
+            <h2 style="font-family: var(--font-athletic); font-size: 1.85rem; letter-spacing: 0.02em;">${panelTitle}</h2>
             ${panelSubtitle ? `<span class="panel-subtitle">${panelSubtitle}</span>` : ""}
           </div>
         </div>
         ${filterButtonsHtml}
-        ${matchesHtml}
+        ${subViewSwitcherHtml}
+        ${contentHtml}
       `;
     }
 

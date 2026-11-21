@@ -254,6 +254,7 @@ def send_json(handler, status, obj):
         handler.end_headers()
         handler._headers_sent = True
         handler.wfile.write(body)
+        handler.wfile.flush()
     except Exception as e:
         handler._headers_sent = True
         log(f"⚠️  Réponse abandonnée (client parti ?) : {e}")
@@ -403,6 +404,7 @@ class TIPRequestHandler(BaseHTTPRequestHandler):
             return None
 
     def do_GET(self):
+        self._headers_sent = False
         parsed = urlparse(self.path)
         path = parsed.path
 
@@ -572,6 +574,7 @@ class TIPRequestHandler(BaseHTTPRequestHandler):
             log(f"⚠️  Envoi interrompu (client parti ?) : {e}")
 
     def do_POST(self):
+        self._headers_sent = False
         global PUBLIC_URL, last_saved_state_updated
         parsed = urlparse(self.path)
         path = parsed.path

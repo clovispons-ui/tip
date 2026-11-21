@@ -139,7 +139,7 @@ function safeColor(value, fallback) {
   return /^#[0-9a-fA-F]{3,8}$/.test(String(value || "")) ? value : fallback;
 }
 
-// 1. Définition des 8 Filières et Couleurs officielles
+// 1. Définition des 7 Filières et Couleurs officielles (Admin supprimé, ne participe pas)
 const FILIERES = [
   { id: "telecom", name: "Télécom", colorName: "Jaune", hex: "#facc15", textHex: "#0f172a" },
   { id: "info", name: "Info", colorName: "Vert", hex: "#22c55e", textHex: "#0f172a" },
@@ -147,8 +147,7 @@ const FILIERES = [
   { id: "see", name: "SEE", colorName: "Rose", hex: "#f472b6", textHex: "#0f172a" },
   { id: "ri", name: "R&I", colorName: "Violet", hex: "#a855f7", textHex: "#ffffff" },
   { id: "elec", name: "Elec", colorName: "Bleu", hex: "#2563eb", textHex: "#ffffff" },
-  { id: "ekipbar", name: "Ekip Bar", colorName: "Noir", hex: "#334155", textHex: "#ffffff" },
-  { id: "admin", name: "Admin", colorName: "Orange", hex: "#f97316", textHex: "#0f172a" }
+  { id: "ekipbar", name: "Ekip Bar", colorName: "Noir", hex: "#334155", textHex: "#ffffff" }
 ];
 
 // 2. Barème officiel des points (Mis à jour selon les consignes) :
@@ -246,12 +245,12 @@ const DEFAULT_SPORTS_CONFIG = {
     icon: "⚽",
     teamsPerFiliere: 2,
     type: "1v1",
-    startTime: "09:30",
-    endTime: "12:05",
-    matchDuration: 12, // minutes
+    startTime: "09:15",
+    endTime: "11:55",
+    matchDuration: 10, // minutes
     pitchesCount: 2,
-    pitchNames: ["COSEC", "Sport-Co"],
-    excelNote: "2 terrains pour les poules (COSEC & Sport-Co à 9h30), puis 1 seul terrain à partir de 11h00 quand le Basket commence."
+    pitchNames: ["COSEC", "Omnisport"],
+    excelNote: "2 terrains pour les poules (COSEC & Omnisport à 9h15), puis COSEC pour les demi-finales et la finale."
   },
   basket: {
     id: "basket",
@@ -264,8 +263,8 @@ const DEFAULT_SPORTS_CONFIG = {
     endTime: "14:55",
     matchDuration: 12,
     pitchesCount: 2,
-    pitchNames: ["COSEC", "Sport-Co"],
-    excelNote: "Poules de 11h00 à 12h25 sur 2 terrains. Pause repas / Show pom-pom à 13h15, puis phases finales à 14h00."
+    pitchNames: ["Omnisport 1", "Omnisport 2", "COSEC"],
+    excelNote: "Poules de 11h00 à 12h50 sur 2 terrains Omnisport. Pause repas & Show pom-pom à 13h15, puis phases finales à 14h00 au COSEC."
   },
   volley: {
     id: "volley",
@@ -273,37 +272,37 @@ const DEFAULT_SPORTS_CONFIG = {
     icon: "🏐",
     teamsPerFiliere: 3,
     type: "1v1",
-    startTime: "14:00",
-    endTime: "17:40",
-    matchDuration: 15,
+    startTime: "14:15",
+    endTime: "17:50",
+    matchDuration: 20,
     pitchesCount: 3,
     pitchNames: ["Terrain Volley 1", "Terrain Volley 2", "Terrain Volley 3"],
-    excelNote: "3 terrains disponibles de 14h00 à 17h40. Adaptatif selon le nombre d'équipes."
+    excelNote: "3 terrains disponibles de 14h15 à 17h50 en salle Omnisport. 4 poules de 3 équipes."
   },
   relais: {
     id: "relais",
     name: "Relais 4x100m",
     icon: "🏃",
-    teamsPerFiliere: 3,
+    teamsPerFiliere: 2,
     type: "race", // Courses de 3 ou 4 équipes simultanément
     startTime: "14:00",
     endTime: "16:00",
     matchDuration: 10,
     pitchesCount: 1,
     pitchNames: ["Piste d'Athlétisme"],
-    excelNote: "Piste disponible de 14h00 à 16h00. Séries qualificatives puis finale."
+    excelNote: "Piste disponible de 14h00 à 16h00. 2 séries qualificatives puis finale à 15h10."
   },
   dodgeball: {
     id: "dodgeball",
     name: "Dodgeball",
     icon: "🤾",
-    teamsPerFiliere: 3,
+    teamsPerFiliere: 2,
     type: "1v1",
     startTime: "15:00",
     endTime: "17:10",
     matchDuration: 10,
     pitchesCount: 3,
-    pitchNames: ["COSEC Terrain 1", "COSEC Terrain 2", "COSEC Terrain 3"],
+    pitchNames: ["COSEC 1", "COSEC 2", "COSEC 3"],
     excelNote: "Gymnase COSEC de 15h00 à 17h10 : 3 terrains en parallèle."
   }
 };
@@ -499,63 +498,34 @@ function loadState() {
       }
     }
 
-    // 2. Migration Foot : Gymnase 1 -> COSEC, Gymnase 2 -> Sport-Co
-    if (state.sports && state.sports.foot) {
-      state.sports.foot.pitchNames = ["COSEC", "Sport-Co"];
-      if (Array.isArray(state.sports.foot.matches)) {
-        state.sports.foot.matches.forEach(m => {
-          if (m.pitch && (m.pitch.includes("Gymnase 1") || m.pitch.includes("Terrain A"))) {
-            m.pitch = "COSEC";
-            needsSave = true;
-          } else if (m.pitch && (m.pitch.includes("Gymnase 2") || m.pitch.includes("Terrain B"))) {
-            m.pitch = "Sport-Co";
-            needsSave = true;
-          }
-        });
-      }
-    }
-
-    // 3. Migration Basket : Gymnase Multisport 1 -> COSEC, Gymnase Multisport 2 -> Sport-Co
-    if (state.sports && state.sports.basket) {
-      state.sports.basket.pitchNames = ["COSEC", "Sport-Co"];
-      if (Array.isArray(state.sports.basket.matches)) {
-        state.sports.basket.matches.forEach(m => {
-          if (m.pitch && (m.pitch.includes("Gymnase Multisport 1") || m.pitch.includes("Multisport 1"))) {
-            m.pitch = "COSEC";
-            needsSave = true;
-          } else if (m.pitch && (m.pitch.includes("Gymnase Multisport 2") || m.pitch.includes("Multisport 2"))) {
-            m.pitch = "Sport-Co";
-            needsSave = true;
-          }
-        });
-      }
-    }
-
-    // 4. Nettoyage global sur tous les sports pour d'anciens libellés "Gymnase Multisport"
+    // 1. Assainissement : retrait définitif de toute équipe 'admin' si présente
     if (state.sports) {
       Object.values(state.sports).forEach(sport => {
-        if (sport.pitchNames) {
-          sport.pitchNames = sport.pitchNames.map(p => {
-            if (p.includes("Gymnase Multisport 1")) { needsSave = true; return "COSEC"; }
-            if (p.includes("Gymnase Multisport 2")) { needsSave = true; return "Sport-Co"; }
-            return p;
+        if (Array.isArray(sport.teams)) {
+          const before = sport.teams.length;
+          sport.teams = sport.teams.filter(t => t.filiereId !== "admin");
+          if (sport.teams.length !== before) needsSave = true;
+        }
+        if (Array.isArray(sport.pools)) {
+          sport.pools.forEach(p => {
+            if (Array.isArray(p.teamIds)) {
+              const beforeP = p.teamIds.length;
+              p.teamIds = p.teamIds.filter(tid => !tid.includes("_admin_"));
+              if (p.teamIds.length !== beforeP) needsSave = true;
+            }
           });
         }
         if (Array.isArray(sport.matches)) {
-          sport.matches.forEach(m => {
-            if (m.pitch && m.pitch.includes("Gymnase Multisport 1")) {
-              m.pitch = "COSEC";
-              needsSave = true;
-            } else if (m.pitch && m.pitch.includes("Gymnase Multisport 2")) {
-              m.pitch = "Sport-Co";
-              needsSave = true;
-            }
+          sport.matches = sport.matches.filter(m => {
+            const hasAdminA = (m.teamAId && m.teamAId.includes("_admin_")) || (m.placeholderA && m.placeholderA.toLowerCase().includes("admin"));
+            const hasAdminB = (m.teamBId && m.teamBId.includes("_admin_")) || (m.placeholderB && m.placeholderB.toLowerCase().includes("admin"));
+            return !hasAdminA && !hasAdminB;
           });
         }
       });
     }
 
-    // 5. Migration automatique : Ajout des équipes de la filière Elec si absentes
+    // 2. Migration automatique : Ajout des équipes de la filière Elec si absentes
     if (state.sports) {
       Object.keys(DEFAULT_SPORTS_CONFIG).forEach(sportId => {
         const sport = state.sports[sportId];
